@@ -6,12 +6,24 @@ browser.runtime.onInstalled.addListener(() => {
 
 const RIGHT_COMMAND = /^move-right-(\d)$/;
 const LEFT_COMMAND = /^move-left-(\d)$/;
+const MOVE_TAB_LEFT_COMMAND = 'move-tab-left';
+const MOVE_TAB_RIGHT_COMMAND = 'move-tab-right';
 const ANCHOR_RESET_DELAY_MS = 1500;
 
 let anchorState = null;
 let anchorResetTimerId = null;
 
 browser.commands.onCommand.addListener(async (command) => {
+  if (command === MOVE_TAB_LEFT_COMMAND) {
+    await moveActiveTab(-1);
+    return;
+  }
+
+  if (command === MOVE_TAB_RIGHT_COMMAND) {
+    await moveActiveTab(1);
+    return;
+  }
+
   const rightMatch = RIGHT_COMMAND.exec(command);
   if (rightMatch) {
     const distance = parseInt(rightMatch[1], 10);
@@ -70,6 +82,33 @@ async function moveByOffset(offset) {
   }
 }
 
+async function moveActiveTab(direction) {
+  try {
+    const tabs = await browser.tabs.query({ currentWindow: true });
+    if (tabs.length === 0) {
+      return;
+    }
+
+    const activeTab = tabs.find((tab) => tab.active);
+    if (!activeTab) {
+      return;
+    }
+
+    const tabCount = tabs.length;
+    const targetIndex = clampIndex(activeTab.index + direction, tabCount);
+
+    if (targetIndex === activeTab.index) {
+      return;
+    }
+
+    await browser.tabs.move(activeTab.id, { index: targetIndex });
+    await browser.tabs.update(activeTab.id, { active: true });
+    resetAnchor();
+  } catch (error) {
+    console.error('Failed to reorder tab:', error);
+  }
+}
+
 function resolveAnchor(tabs, activeTab) {
   if (
     !anchorState ||
@@ -107,4 +146,14 @@ function clearAnchorResetTimer() {
 
 function normalizeIndex(index, length) {
   return ((index % length) + length) % length;
+}
+
+function clampIndex(index, length) {
+  if (index < 0) {
+    return 0;
+  }
+  if (index >= length) {
+    return length - 1;
+  }
+  return index;
 }

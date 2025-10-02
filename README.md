@@ -5,6 +5,8 @@ This repository contains a minimal Firefox WebExtension scaffold. Use it as a st
 ## Keyboard shortcuts
 - `Ctrl+<number>` moves that many tabs to the right of the starting tab. Keep `Ctrl` held to continue stepping relative to the original tab, and release `Ctrl` to anchor on the current tab again.
 - `Ctrl+Shift+<number>` moves that many tabs to the left of the starting tab with the same anchoring behavior.
+- `Alt+Shift+J` moves the active tab one slot to the left.
+- `Alt+Shift+K` moves the active tab one slot to the right.
 
 ## Load the extension in Firefox
 1. Open Firefox and visit `about:debugging#/runtime/this-firefox`.

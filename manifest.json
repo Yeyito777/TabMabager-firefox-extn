@@ -86,6 +86,14 @@
     "move-left-9": {
       "suggested_key": { "default": "Ctrl+Shift+9" },
       "description": "Move 9 tabs to the left"
+    },
+    "move-tab-left": {
+      "suggested_key": { "default": "Alt+Shift+J" },
+      "description": "Move the active tab one slot to the left"
+    },
+    "move-tab-right": {
+      "suggested_key": { "default": "Alt+Shift+K" },
+      "description": "Move the active tab one slot to the right"
     }
   },
   "applications": {
