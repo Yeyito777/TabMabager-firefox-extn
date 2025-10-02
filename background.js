@@ -8,6 +8,8 @@ const RIGHT_COMMAND = /^move-right-(\d)$/;
 const LEFT_COMMAND = /^move-left-(\d)$/;
 const MOVE_TAB_LEFT_COMMAND = 'move-tab-left';
 const MOVE_TAB_RIGHT_COMMAND = 'move-tab-right';
+const MOVE_TO_FIRST_TAB_COMMAND = 'move-to-first-tab';
+const MOVE_TO_LAST_TAB_COMMAND = 'move-to-last-tab';
 const ANCHOR_RESET_DELAY_MS = 1500;
 
 let anchorState = null;
@@ -21,6 +23,16 @@ browser.commands.onCommand.addListener(async (command) => {
 
   if (command === MOVE_TAB_RIGHT_COMMAND) {
     await moveActiveTab(1);
+    return;
+  }
+
+  if (command === MOVE_TO_FIRST_TAB_COMMAND) {
+    await activateEdgeTab('first');
+    return;
+  }
+
+  if (command === MOVE_TO_LAST_TAB_COMMAND) {
+    await activateEdgeTab('last');
     return;
   }
 
@@ -110,6 +122,32 @@ async function moveActiveTab(direction) {
     resetAnchor();
   } catch (error) {
     console.error('Failed to reorder tab:', error);
+  }
+}
+
+async function activateEdgeTab(position) {
+  if (position !== 'first' && position !== 'last') {
+    return;
+  }
+
+  try {
+    const tabs = await browser.tabs.query({ currentWindow: true });
+    if (tabs.length === 0) {
+      return;
+    }
+
+    const targetTab = position === 'first' ? tabs[0] : tabs[tabs.length - 1];
+    if (!targetTab) {
+      return;
+    }
+
+    if (!targetTab.active) {
+      await browser.tabs.update(targetTab.id, { active: true });
+    }
+
+    scheduleAnchorReset();
+  } catch (error) {
+    console.error(`Failed to activate ${position} tab:`, error);
   }
 }
 
