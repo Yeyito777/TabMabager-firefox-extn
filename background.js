@@ -39,8 +39,12 @@ browser.commands.onCommand.addListener(async (command) => {
 });
 
 browser.runtime.onMessage.addListener((message) => {
-  if (message && message.type === 'ctrl-keyup') {
-    resetAnchor();
+  if (!message || !message.type) {
+    return;
+  }
+
+  if (message.type === 'modifier-anchor-refresh' || message.type === 'ctrl-keyup') {
+    refreshAnchorToActiveTab();
   }
 });
 
@@ -127,6 +131,22 @@ function resolveAnchor(tabs, activeTab) {
 function resetAnchor() {
   anchorState = null;
   clearAnchorResetTimer();
+}
+
+async function refreshAnchorToActiveTab() {
+  try {
+    const [activeTab] = await browser.tabs.query({ currentWindow: true, active: true });
+
+    if (!activeTab) {
+      resetAnchor();
+      return;
+    }
+
+    anchorState = { tabId: activeTab.id, windowId: activeTab.windowId };
+    clearAnchorResetTimer();
+  } catch (error) {
+    console.error('Failed to refresh anchor to active tab:', error);
+  }
 }
 
 function scheduleAnchorReset() {
