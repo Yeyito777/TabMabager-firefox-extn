@@ -1,0 +1,90 @@
+{
+  "manifest_version": 2,
+  "name": "Blank Firefox Extension",
+  "version": "0.1.0",
+  "description": "Scaffold for future Firefox extension work.",
+  "permissions": ["tabs"],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "commands": {
+    "move-right-1": {
+      "suggested_key": { "default": "Ctrl+1" },
+      "description": "Move 1 tab to the right"
+    },
+    "move-right-2": {
+      "suggested_key": { "default": "Ctrl+2" },
+      "description": "Move 2 tabs to the right"
+    },
+    "move-right-3": {
+      "suggested_key": { "default": "Ctrl+3" },
+      "description": "Move 3 tabs to the right"
+    },
+    "move-right-4": {
+      "suggested_key": { "default": "Ctrl+4" },
+      "description": "Move 4 tabs to the right"
+    },
+    "move-right-5": {
+      "suggested_key": { "default": "Ctrl+5" },
+      "description": "Move 5 tabs to the right"
+    },
+    "move-right-6": {
+      "suggested_key": { "default": "Ctrl+6" },
+      "description": "Move 6 tabs to the right"
+    },
+    "move-right-7": {
+      "suggested_key": { "default": "Ctrl+7" },
+      "description": "Move 7 tabs to the right"
+    },
+    "move-right-8": {
+      "suggested_key": { "default": "Ctrl+8" },
+      "description": "Move 8 tabs to the right"
+    },
+    "move-right-9": {
+      "suggested_key": { "default": "Ctrl+9" },
+      "description": "Move 9 tabs to the right"
+    },
+    "move-left-1": {
+      "suggested_key": { "default": "Ctrl+Shift+1" },
+      "description": "Move 1 tab to the left"
+    },
+    "move-left-2": {
+      "suggested_key": { "default": "Ctrl+Shift+2" },
+      "description": "Move 2 tabs to the left"
+    },
+    "move-left-3": {
+      "suggested_key": { "default": "Ctrl+Shift+3" },
+      "description": "Move 3 tabs to the left"
+    },
+    "move-left-4": {
+      "suggested_key": { "default": "Ctrl+Shift+4" },
+      "description": "Move 4 tabs to the left"
+    },
+    "move-left-5": {
+      "suggested_key": { "default": "Ctrl+Shift+5" },
+      "description": "Move 5 tabs to the left"
+    },
+    "move-left-6": {
+      "suggested_key": { "default": "Ctrl+Shift+6" },
+      "description": "Move 6 tabs to the left"
+    },
+    "move-left-7": {
+      "suggested_key": { "default": "Ctrl+Shift+7" },
+      "description": "Move 7 tabs to the left"
+    },
+    "move-left-8": {
+      "suggested_key": { "default": "Ctrl+Shift+8" },
+      "description": "Move 8 tabs to the left"
+    },
+    "move-left-9": {
+      "suggested_key": { "default": "Ctrl+Shift+9" },
+      "description": "Move 9 tabs to the left"
+    }
+  },
+  "applications": {
+    "gecko": {
+      "id": "blank-extension@example.com",
+      "strict_min_version": "109.0"
+    }
+  }
+}
