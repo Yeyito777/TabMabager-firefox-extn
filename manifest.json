@@ -7,6 +7,13 @@
   "background": {
     "scripts": ["background.js"]
   },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["key-tracker.js"],
+      "run_at": "document_start"
+    }
+  ],
   "commands": {
     "move-right-1": {
       "suggested_key": { "default": "Ctrl+1" },

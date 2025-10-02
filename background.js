@@ -6,6 +6,10 @@ browser.runtime.onInstalled.addListener(() => {
 
 const RIGHT_COMMAND = /^move-right-(\d)$/;
 const LEFT_COMMAND = /^move-left-(\d)$/;
+const ANCHOR_RESET_DELAY_MS = 1500;
+
+let anchorState = null;
+let anchorResetTimerId = null;
 
 browser.commands.onCommand.addListener(async (command) => {
   const rightMatch = RIGHT_COMMAND.exec(command);
@@ -22,6 +26,22 @@ browser.commands.onCommand.addListener(async (command) => {
   }
 });
 
+browser.runtime.onMessage.addListener((message) => {
+  if (message && message.type === 'ctrl-keyup') {
+    resetAnchor();
+  }
+});
+
+browser.tabs.onRemoved.addListener((tabId) => {
+  if (anchorState && anchorState.tabId === tabId) {
+    resetAnchor();
+  }
+});
+
+browser.windows.onFocusChanged.addListener(() => {
+  resetAnchor();
+});
+
 async function moveByOffset(offset) {
   try {
     const tabs = await browser.tabs.query({ currentWindow: true });
@@ -34,8 +54,9 @@ async function moveByOffset(offset) {
       return;
     }
 
+    const baseTab = resolveAnchor(tabs, activeTab);
     const tabCount = tabs.length;
-    const targetIndex = ((activeTab.index + offset) % tabCount + tabCount) % tabCount;
+    const targetIndex = normalizeIndex(baseTab.index + offset, tabCount);
     const targetTab = tabs[targetIndex];
 
     if (!targetTab) {
@@ -43,7 +64,47 @@ async function moveByOffset(offset) {
     }
 
     await browser.tabs.update(targetTab.id, { active: true });
+    scheduleAnchorReset();
   } catch (error) {
     console.error('Failed to move tab:', error);
   }
+}
+
+function resolveAnchor(tabs, activeTab) {
+  if (
+    !anchorState ||
+    anchorState.windowId !== activeTab.windowId ||
+    !tabs.some((tab) => tab.id === anchorState.tabId)
+  ) {
+    anchorState = { tabId: activeTab.id, windowId: activeTab.windowId };
+    clearAnchorResetTimer();
+    return activeTab;
+  }
+
+  const tab = tabs.find((item) => item.id === anchorState.tabId);
+  return tab || activeTab;
+}
+
+function resetAnchor() {
+  anchorState = null;
+  clearAnchorResetTimer();
+}
+
+function scheduleAnchorReset() {
+  clearAnchorResetTimer();
+  anchorResetTimerId = setTimeout(() => {
+    anchorResetTimerId = null;
+    anchorState = null;
+  }, ANCHOR_RESET_DELAY_MS);
+}
+
+function clearAnchorResetTimer() {
+  if (anchorResetTimerId) {
+    clearTimeout(anchorResetTimerId);
+    anchorResetTimerId = null;
+  }
+}
+
+function normalizeIndex(index, length) {
+  return ((index % length) + length) % length;
 }
